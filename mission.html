@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>펫 미션</title>
 
-  <script src="missions.js?v=20260509_rewardfix"></script>
-  <script src="game.js?v=20260509_rewardfix"></script>
+  <script src="missions.js?v=20261130-health-story"></script>
+  <script src="game.js?v=20261130-health-story"></script>
   <script src="platform.js?v=20261130-final"></script>
 
   <style>
@@ -739,27 +739,6 @@
 <script>
 const mission = getMission();
 
-const REQUIRED_WAIT_CONFIG = {
-  5: {
-    minutes: 20,
-    successTitle: "4번 미션 성공!",
-    emoji: "🎉🦜",
-    subtitle:
-      "피식이의 암호를 풀었어요.<br />탐정들도 잠시 쉬어가야 합니다.",
-    guide:
-      "전체 진행시간이 <strong>20분</strong>이 지나면<br />다음 미션이 자동으로 열립니다."
-  },
-  11: {
-    minutes: 40,
-    successTitle: "10번 미션 성공!",
-    emoji: "🎉🐰",
-    subtitle:
-      "토끼들의 리뷰 미션까지 완료했어요.<br />마지막 돌봄 미션 전 잠시 준비하세요.",
-    guide:
-      "전체 진행시간이 <strong>40분</strong>이 지나면<br />다음 미션이 자동으로 열립니다."
-  }
-};
-
 function showMissionContent() {
   document.title = mission.title.replace(/<br \/>/g, " ");
 
@@ -1065,100 +1044,7 @@ if (mission.quizType === "naverReview") {
 }
 }
 
-function showWaitScreen() {
-  const waitConfig = REQUIRED_WAIT_CONFIG[mission.id];
-
-  if (!waitConfig) return;
-
-  document.querySelector(".page").innerHTML = `
-    <section class="hero">
-      <div class="emoji">${waitConfig.emoji}</div>
-      <h1>${waitConfig.successTitle}</h1>
-      <p class="subtitle">
-        ${waitConfig.subtitle}
-      </p>
-    </section>
-
-    <section class="card">
-      <div class="section-title">⏳ 휴식 시간 안내</div>
-      <p>
-        ${waitConfig.guide}
-      </p>
-      <div class="mission-box" style="margin-top:14px; text-align:center;">
-        남은 시간<br />
-        <strong id="waitTime" style="font-size:32px;">00:00</strong>
-      </div>
-
-      <button
-        onclick="adminBypassWaitMission()"
-        style="width:100%; margin-top:14px; background:#222; color:white;"
-      >
-        바로 진행하기
-      </button>
-    </section>
-  `;
-
-  document.querySelector(".bottom-actions").style.display = "none";
-
-  const waitInterval = setInterval(() => {
-    const game = getGame();
-    const elapsed = Date.now() - game.startedAt;
-    const required = waitConfig.minutes * 60 * 1000;
-    const remaining = required - elapsed;
-
-    updateGlobalTimer();
-
-    if (remaining <= 0) {
-      clearInterval(waitInterval);
-      location.reload();
-      return;
-    }
-
-    const min = Math.floor(remaining / 60000);
-    const sec = Math.floor((remaining % 60000) / 1000);
-
-    document.getElementById("waitTime").textContent =
-      String(min).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
-  }, 1000);
-}
-
-
-function adminBypassWaitMission() {
-  const password = prompt("관리자 비밀번호를 입력하세요.");
-
-  if (password !== "1234") {
-    alert("비밀번호가 틀렸습니다.");
-    return;
-  }
-
-  sessionStorage.setItem(`waitBypassMission${mission.id}`, "on");
-  location.reload();
-}
-
-function shouldWaitBeforeMission() {
-  const waitConfig = REQUIRED_WAIT_CONFIG[mission.id];
-
-  if (!waitConfig) return false;
-
-  if (sessionStorage.getItem(`waitBypassMission${mission.id}`) === "on") {
-    return false;
-  }
-
-  const game = getGame();
-  if (!game.startedAt) return false;
-
-  const elapsed = Date.now() - game.startedAt;
-  return elapsed < waitConfig.minutes * 60 * 1000;
-}
-
-if (shouldWaitBeforeMission()) {
-  const waitGame = getGame();
-  markPreviousMissionSuccess(mission.id, waitGame);
-  saveGame(waitGame);
-  showWaitScreen();
-} else {
-  showMissionContent();
-}
+showMissionContent();
 
 function normalizeAnswer(value) {
   return String(value)
