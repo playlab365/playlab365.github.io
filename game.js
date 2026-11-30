@@ -552,6 +552,15 @@ function checkChipInput() {
   const mission = getMission();
 
   if (val === mission.answer) {
+    let finalGame = ensureGameBase(getGame());
+    const finalKey = missionKey(mission.id);
+    finalGame.missions[finalKey] = {
+      ...(finalGame.missions[finalKey] || {}),
+      startedAt: finalGame.missions[finalKey]?.startedAt || Date.now(),
+      completedAt: Date.now(),
+      failed: false
+    };
+    saveGame(finalGame);
     // ✅ 미션 성공 팝업만 띄우고 이동 없음
     alert(
       "🎉 미션 성공!\n" +
